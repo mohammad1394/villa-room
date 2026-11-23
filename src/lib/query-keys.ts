@@ -7,14 +7,14 @@ export interface VillaFilters {
 }
 
 export const villaKeys = {
-    all: ["villas"] as const, ///  [villas]
+    all: ["villas"] as const, ///  [villa]
 
-    lists: () => [...villaKeys.all, "list"] as const, /// [villas , list]
+    lists: () => [...villaKeys.all, "list"] as const,
 
     list: (filters: VillaFilters = {}) =>
-        [...villaKeys.lists(), filters] as const,     /// [villlas , list , {province : tehran}]
+        [...villaKeys.lists(), filters] as const,
 
-    details: () => [...villaKeys.all, "detail"] as const, //[villas , details]
+    details: () => [...villaKeys.all, "detail"] as const,
 
     detail: (id: string) =>
         [...villaKeys.details(), id] as const,
