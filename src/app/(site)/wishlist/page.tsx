@@ -17,21 +17,6 @@ async function FavoriteVillasPage() {
     }
 
 
-
-    const wishlist : WishlistItem[] = await Favorite
-        .find({ userId: user._id })
-        .populate("villaId")
-        .lean();
-
-    const villas = wishlist
-        .map((item) => item.villaId)
-        .filter(Boolean)
-        .map((villa) => ({
-            ...villa,
-            _id: villa._id.toString(),
-        }));
-
-
     return (
         <div>
             <div className={"w-full h-[250px] "}>
@@ -43,7 +28,7 @@ async function FavoriteVillasPage() {
 
 
                 {/*villa Cards*/}
-                <WishlistContent villas={villas} />
+                <WishlistContent />
 
 
                 {/*CTA Banner*/}

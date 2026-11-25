@@ -24,3 +24,8 @@ export const villaKeys = {
     detail: (id: string) =>
         [...villaKeys.details(), id] as const,
 };
+export const favoriteKeys = {
+    all: ["favorites"] as const,
+    lists: () => [...favoriteKeys.all, "list"] as const,
+    list: () => [...favoriteKeys.lists()] as const,
+};

@@ -114,10 +114,10 @@ function VillaGridCard({
                         text-[#66727D]
                     "
                 >
-                    شب /
+                   هر شب /
                     <span className="text-[#22A06B]">
-                        {" "}
-                        {pricePerNight}
+                        تومن
+                        {pricePerNight.toLocaleString("fa-IR")}
                     </span>
                 </p>
             </div>

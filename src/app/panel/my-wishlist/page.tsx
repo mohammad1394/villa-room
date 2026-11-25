@@ -3,23 +3,14 @@ import "@/models/Villa";
 import {WishlistItem} from "@/types/WishList";
 import WishlistContent from "@/components/modules/villa/WishlistContent";
 import {getCurrentUser} from "@/utility/getCurrentUser";
+import {redirect} from "next/navigation";
 
 async function FavoriteVillasPage() {
     const user = await getCurrentUser();
 
-    const wishlist: WishlistItem[] = await Favorite
-        .find({userId: user._id})
-        .populate("villaId")
-        .lean();
-
-    const villas = wishlist
-        .map((item) => item.villaId)
-        .filter(Boolean)
-        .map((villa) => ({
-            ...villa,
-            _id: villa._id.toString(),
-        }));
-
+    if (!user) {
+        redirect("/login");
+    }
 
     return (
         <div className={"mx-auto w-[95%]"}>
@@ -35,7 +26,7 @@ async function FavoriteVillasPage() {
                 </p>
             </div>
             {/*villa Cards*/}
-            <WishlistContent villas={villas} />
+            <WishlistContent/>
         </div>
     );
 }

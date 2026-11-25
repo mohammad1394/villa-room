@@ -16,11 +16,11 @@ export const getVillas = async (
 
     return data.villas;
 };
-
-
-
 export const getVilla = async (id: string): Promise<VillaType> => {
     const { data } = await axios.get<{ villa: VillaType }>(`/api/villa/${id}`);
 
     return data.villa;
 };
+
+
+
