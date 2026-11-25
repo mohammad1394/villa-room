@@ -10,8 +10,9 @@ import {
     SlidersHorizontal,
     Grid2X2,
     List,
-    Check,
 } from "lucide-react";
+import {Dropdown} from "@/components/modules/villa/VillaFilter/Dropdown";
+import type { VillaFilters } from "@/lib/query-keys";
 
 type ViewMode = "grid" | "list";
 
@@ -31,27 +32,26 @@ type FilterButtonProps = {
     onClick: () => void;
 };
 
-type FavoriteFilterProps = {
+
+type VillaFilterProps = {
     villasCount: number;
     viewMode: ViewMode;
     setViewMode: React.Dispatch<React.SetStateAction<ViewMode>>;
+    onFilterChange: (filters: VillaFilters) => void;
 };
 
 const locations = [
-    "همه موقعیت‌ها",
-    "مازندران",
-    "گیلان",
-    "ساری",
-    "سوادکوه",
-    "زیارم",
+    { label: "همه موقعیت‌ها", value: "" },
+    { label: "مازندران", value: "Mazandaran" },
+    { label: "گیلان", value: "Gilan" },
 ];
 
 const villaTypes = [
-    "همه نوع ویلا",
-    "جنگلی",
-    "ساحلی",
-    "استخردار",
-    "کوهستانی",
+    { label: "همه نوع ویلا", value: "" },
+    { label: "جنگلی", value: "forest" },
+    { label: "ساحلی", value: "beach" },
+    { label: "استخردار", value: "pool" },
+    { label: "کوهستانی", value: "mountain" },
 ];
 
 const guestOptions = [
@@ -70,20 +70,18 @@ const priceOptions = [
     "بیشتر از ۱۰ میلیون",
 ];
 
-const sortOptions = [
-    "جدیدترین",
-    "ارزان‌ترین",
-    "گران‌ترین",
-    "بیشترین امتیاز",
+const sortOptions: {
+    label: string;
+    value: NonNullable<VillaFilters["sort"]>;
+}[] = [
+    { label: "جدیدترین", value: "newest" },
+    { label: "ارزان‌ترین", value: "price_asc" },
+    { label: "گران‌ترین", value: "price_desc" },
+    { label: "بیشترین امتیاز", value: "rating_desc" },
 ];
 
-function FilterButton({
-                          title,
-                          icon,
-                          value,
-                          isOpen,
-                          onClick,
-                      }: FilterButtonProps) {
+
+function FilterButton({title, icon, value, isOpen, onClick}: FilterButtonProps) {
     return (
         <button
             type="button"
@@ -139,87 +137,19 @@ function FilterButton({
     );
 }
 
-function Dropdown({
-                      options,
-                      value,
-                      onChange,
-                  }: {
-    options: string[];
-    value: string;
-    onChange: (value: string) => void;
-}) {
-    return (
-        <div
-            className="
-                absolute
-                right-0
-                top-[calc(100%+6px)]
-                z-50
-                w-[190px]
-                overflow-hidden
-                rounded-[10px]
-                border
-                border-[#D9E0E5]
-                bg-white
-                p-1.5
-                shadow-[0_8px_30px_rgba(23,43,58,0.12)]
-            "
-        >
-            {options.map((option) => {
-                const selected = option === value;
 
-                return (
-                    <button
-                        key={option}
-                        type="button"
-                        onClick={() => onChange(option)}
-                        className={`
-                            flex
-                            w-full
-                            items-center
-                            justify-between
-                            rounded-[7px]
-                            px-3
-                            py-2.5
-                            text-right
-                            text-[11px]
-                            transition
-
-                            ${
-                            selected
-                                ? "bg-[#F5F7F8] font-semibold text-[#203140]"
-                                : "text-[#66727D] hover:bg-[#F5F7F8]"
-                        }
-                        `}
-                    >
-                        <span>{option}</span>
-
-                        {selected && (
-                            <Check
-                                size={14}
-                                className="text-[#203140]"
-                            />
-                        )}
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
 
 function VillaFilter({
-                            villasCount,
-                            viewMode,
-                            setViewMode,
-                        }: FavoriteFilterProps) {
+                         villasCount,
+                         viewMode,
+                         setViewMode,
+                         onFilterChange,
+                     }: VillaFilterProps) {
     const [openFilter, setOpenFilter] =
         useState<FilterType>(null);
 
-    const [location, setLocation] =
-        useState("همه موقعیت‌ها");
-
-    const [villaType, setVillaType] =
-        useState("همه نوع ویلا");
+    const [location, setLocation] = useState("");
+    const [villaType, setVillaType] = useState("");
 
     const [guests, setGuests] =
         useState("همه");
@@ -227,10 +157,37 @@ function VillaFilter({
     const [price, setPrice] =
         useState("همه قیمت‌ها");
 
-    const [sort, setSort] =
-        useState("جدیدترین");
+    const [sort, setSort] = useState("newest");
 
     const filterRef = useRef<HTMLDivElement>(null);
+
+
+    const getPriceRange = (value: string) => {
+        switch (value) {
+            case "زیر ۲ میلیون":
+                return { maxPrice: 2_000_000 };
+
+            case "۲ تا ۵ میلیون":
+                return {
+                    minPrice: 2_000_000,
+                    maxPrice: 5_000_000,
+                };
+
+            case "۵ تا ۱۰ میلیون":
+                return {
+                    minPrice: 5_000_000,
+                    maxPrice: 10_000_000,
+                };
+
+            case "بیشتر از ۱۰ میلیون":
+                return { minPrice: 10_000_000 };
+
+            default:
+                return {};
+        }
+    };
+
+
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -263,6 +220,25 @@ function VillaFilter({
         );
     };
 
+    const getCapacityRange = (value: string) => {
+        switch (value) {
+            case "۱ تا ۲ نفر":
+                return { minCapacity: 1, maxCapacity: 2 };
+
+            case "۳ تا ۴ نفر":
+                return { minCapacity: 3, maxCapacity: 4 };
+
+            case "۵ تا ۸ نفر":
+                return { minCapacity: 5, maxCapacity: 8 };
+
+            case "بیشتر از ۸ نفر":
+                return { minCapacity: 9 };
+
+            default:
+                return {};
+        }
+    };
+
     const handleFilterChange = (
         filter: FilterType,
         value: string
@@ -287,8 +263,61 @@ function VillaFilter({
             setSort(value);
         }
 
+
+
+        if (
+            filter === "location" ||
+            filter === "villaType" ||
+            filter === "guests" ||
+            filter === "price" ||
+            filter === "sort"
+        ) {
+            const nextLocation =
+                filter === "location" ? value : location;
+
+            const nextVillaType =
+                filter === "villaType" ? value : villaType;
+
+            const nextGuests =
+                filter === "guests" ? value : guests;
+
+            const nextPrice =
+                filter === "price" ? value : price;
+
+            const nextSort =
+                filter === "sort" ? value : sort;
+
+            const capacityRange = getCapacityRange(nextGuests);
+            const priceRange = getPriceRange(nextPrice);
+
+            onFilterChange({
+                province: nextLocation
+                    ? nextLocation as "Mazandaran" | "Gilan"
+                    : undefined,
+
+                type: nextVillaType
+                    ? nextVillaType as "forest" | "beach" | "pool" | "mountain"
+                    : undefined,
+
+                ...capacityRange,
+                ...priceRange,
+
+                sort: nextSort as NonNullable<VillaFilters["sort"]>,
+            });
+        }
+
+
+
         setOpenFilter(null);
     };
+
+    const locationLabel =
+        locations.find((item) => item.value === location)?.label ??
+        "همه موقعیت‌ها";
+
+    const villaTypeLabel =
+        villaTypes.find((item) => item.value === villaType)?.label ??
+        "همه نوع ویلا";
 
     return (
         <section
@@ -391,7 +420,7 @@ function VillaFilter({
                 <div className="relative w-[135px] shrink-0">
                     <FilterButton
                         title="موقعیت"
-                        value={location}
+                        value={locationLabel}
                         icon={<MapPin size={16} />}
                         isOpen={
                             openFilter === "location"
@@ -406,10 +435,7 @@ function VillaFilter({
                             options={locations}
                             value={location}
                             onChange={(value) =>
-                                handleFilterChange(
-                                    "location",
-                                    value
-                                )
+                                handleFilterChange("location", value)
                             }
                         />
                     )}
@@ -420,7 +446,7 @@ function VillaFilter({
                 <div className="relative w-[135px] shrink-0">
                     <FilterButton
                         title="نوع ویلا"
-                        value={villaType}
+                        value={villaTypeLabel}
                         icon={<Home size={16} />}
                         isOpen={
                             openFilter === "villaType"
@@ -435,10 +461,7 @@ function VillaFilter({
                             options={villaTypes}
                             value={villaType}
                             onChange={(value) =>
-                                handleFilterChange(
-                                    "villaType",
-                                    value
-                                )
+                                handleFilterChange("villaType", value)
                             }
                         />
                     )}
@@ -504,7 +527,6 @@ function VillaFilter({
                     )}
                 </div>
 
-                {/* مرتب سازی */}
 
                 <div
                     className="
@@ -516,30 +538,17 @@ function VillaFilter({
                 >
                     <FilterButton
                         title="مرتب‌سازی"
-                        value={sort}
-                        icon={
-                            <SlidersHorizontal
-                                size={16}
-                            />
-                        }
-                        isOpen={
-                            openFilter === "sort"
-                        }
-                        onClick={() =>
-                            toggleFilter("sort")
-                        }
+                        value={sortOptions.find((item) => item.value === sort)?.label ?? "جدیدترین"}
+                        icon={<SlidersHorizontal size={16} />}
+                        isOpen={openFilter === "sort"}
+                        onClick={() => toggleFilter("sort")}
                     />
 
                     {openFilter === "sort" && (
                         <Dropdown
                             options={sortOptions}
                             value={sort}
-                            onChange={(value) =>
-                                handleFilterChange(
-                                    "sort",
-                                    value
-                                )
-                            }
+                            onChange={(value) => handleFilterChange("sort", value)}
                         />
                     )}
                 </div>

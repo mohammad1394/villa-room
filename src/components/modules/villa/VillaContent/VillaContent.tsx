@@ -1,13 +1,31 @@
+
 "use client";
 
-import {useState} from "react";
+import { useState } from "react";
+
 import VillaView from "@/components/modules/villa/villaviews/VillaView";
-import {VillaType} from "@/types/Villa";
 import VillaFilter from "@/components/modules/villa/VillaFilter/VillaFilter";
 
+import { useVillas } from "@/hooks/villa/useVillas";
+import type { VillaFilters } from "@/lib/query-keys";
 
-function VillaContent({villas}: { villas: VillaType[] }) {
+function VillaContent() {
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    const [filters, setFilters] = useState<VillaFilters>({});
+
+    const {
+        data: villas = [],
+        isPending,
+        isError,
+    } = useVillas(filters);
+
+    if (isPending) {
+        return <p>در حال دریافت اطلاعات ویلاها...</p>;
+    }
+
+    if (isError) {
+        return <p>دریافت اطلاعات ویلاها با خطا مواجه شد.</p>;
+    }
 
     return (
         <>
@@ -15,6 +33,7 @@ function VillaContent({villas}: { villas: VillaType[] }) {
                 villasCount={villas.length}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
+                onFilterChange={setFilters}
             />
 
             <VillaView

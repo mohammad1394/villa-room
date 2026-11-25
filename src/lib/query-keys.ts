@@ -4,6 +4,11 @@ import type { VillaType } from "@/types/Villa";
 export interface VillaFilters {
     province?: VillaType["province"];
     type?: VillaType["type"];
+    minCapacity?: number;
+    maxCapacity?: number;
+    minPrice?: number;
+    maxPrice?: number;
+    sort?: "newest" | "price_asc" | "price_desc" | "rating_desc";
 }
 
 export const villaKeys = {

@@ -1,8 +1,7 @@
 import Favorite from "@/models/Favorite";
 import "@/models/Villa";
-import {redirect} from "next/navigation";
 import {WishlistItem} from "@/types/WishList";
-import VillaContent from "@/components/modules/villa/VillaContent/VillaContent";
+import WishlistContent from "@/components/modules/villa/WishlistContent";
 import {getCurrentUser} from "@/utility/getCurrentUser";
 
 async function FavoriteVillasPage() {
@@ -36,7 +35,7 @@ async function FavoriteVillasPage() {
                 </p>
             </div>
             {/*villa Cards*/}
-            <VillaContent villas={villas}/>
+            <WishlistContent villas={villas} />
         </div>
     );
 }

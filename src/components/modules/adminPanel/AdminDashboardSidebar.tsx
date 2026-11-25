@@ -38,8 +38,8 @@ export default function DashboardSidebar() {
         {
             title: "ویلاها",
             icon: Home,
-            active: pathname === "/admin-panel/villas",
-            link: "/admin-panel/villas",
+            active: pathname === "/admin-panel/villa",
+            link: "/admin-panel/villa",
         },
         {
             title: "رزروها",

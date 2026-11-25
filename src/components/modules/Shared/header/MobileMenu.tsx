@@ -12,7 +12,7 @@ const menuItems = [
     },
     {
         title: "ویلاها",
-        href: "/villas",
+        href: "/villa",
         icon: Building2,
     },
     {

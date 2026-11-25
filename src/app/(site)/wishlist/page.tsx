@@ -1,15 +1,12 @@
-import {verifyAccessToken} from "@/utility/auth";
-import UserModel from "@/models/User";
 import Favorite from "@/models/Favorite";
 import "@/models/Villa";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import React from "react";
 import Container from "@/components/modules/layout/container/Container";
 import Link from "next/link";
 import {WishlistItem} from "@/types/WishList";
-import VillaContent from "@/components/modules/villa/VillaContent/VillaContent";
+import WishlistContent from "@/components/modules/villa/WishlistContent";
 import {getCurrentUser} from "@/utility/getCurrentUser";
 
 async function FavoriteVillasPage() {
@@ -46,7 +43,7 @@ async function FavoriteVillasPage() {
 
 
                 {/*villa Cards*/}
-                <VillaContent villas={villas}/>
+                <WishlistContent villas={villas} />
 
 
                 {/*CTA Banner*/}

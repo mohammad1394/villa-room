@@ -1,12 +1,13 @@
 
-import { useQuery } from "@tanstack/react-query";
+import {keepPreviousData, useQuery} from "@tanstack/react-query";
 
-import { villaKeys } from "@/lib/query-keys";
-import {getVillas} from "@/services/villaServices";
+import { villaKeys, type VillaFilters } from "@/lib/query-keys";
+import { getVillas } from "@/services/villaServices";
 
-export const useVillas = () => {
+export const useVillas = (filters: VillaFilters = {}) => {
     return useQuery({
-        queryKey: villaKeys.list(),
-        queryFn: getVillas,
+        queryKey: villaKeys.list(filters),
+        queryFn: () => getVillas(filters),
+        placeholderData: keepPreviousData,
     });
 };

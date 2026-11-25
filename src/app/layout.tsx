@@ -3,7 +3,7 @@ import "./globals.css";
 import AOSinit from "@/utility/aos";
 import {Toaster} from "react-hot-toast";
 import SessionRefresher from "@/components/modules/Shared/SessionRefresher";
-
+import QueryProvider from "@/provider/QueryProvider";
 
 
 export const metadata: Metadata = {
@@ -17,14 +17,17 @@ export default async function RootLayout({children}: LayoutProps<"/">) {
         <html
             lang="fa"
         >
-        <body className="min-h-full flex flex-col" dir={"rtl"}>
+        <body className="flex min-h-full flex-col" dir={"rtl"}>
 
+        <QueryProvider>
             <AOSinit/>
 
-            <SessionRefresher />
+            <SessionRefresher/>
 
             <Toaster/>
-                     {children}
+            {children}
+        </QueryProvider>
+
         </body>
         </html>
     );
