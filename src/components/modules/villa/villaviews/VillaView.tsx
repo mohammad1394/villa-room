@@ -18,9 +18,6 @@ function VillaView({
                        viewMode,
                    }: VillaViewProps) {
 
-    if (!villas || villas.length === 0) {
-        return <EmptyFavorite />;
-    }
 
     return (
         <section

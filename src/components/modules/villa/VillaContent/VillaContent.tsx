@@ -8,6 +8,9 @@ import VillaFilter from "@/components/modules/villa/VillaFilter/VillaFilter";
 
 import { useVillas } from "@/hooks/villa/useVillas";
 import type { VillaFilters } from "@/lib/query-keys";
+import VillaSkeleton from "@/components/modules/villa/VillaContent/VillaSkeleton";
+import VillaEmptyState from "@/components/modules/villa/VillaContent/VillaEmptyState";
+import VillaErrorState from "@/components/modules/villa/VillaContent/VillaErrorState";
 
 function VillaContent() {
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -17,14 +20,16 @@ function VillaContent() {
         data: villas = [],
         isPending,
         isError,
+        isFetching,
+        refetch
     } = useVillas(filters);
 
     if (isPending) {
-        return <p>در حال دریافت اطلاعات ویلاها...</p>;
+        return <VillaSkeleton/>;
     }
 
     if (isError) {
-        return <p>دریافت اطلاعات ویلاها با خطا مواجه شد.</p>;
+        return <VillaErrorState onRetry={() => {refetch()}}/>;
     }
 
     return (
@@ -35,11 +40,25 @@ function VillaContent() {
                 setViewMode={setViewMode}
                 onFilterChange={setFilters}
             />
+            <div className="relative">
+                {isFetching && !isPending && (
+                    <div className="absolute left-65 top-[-55px] flex items-center gap-2 text-xs text-gray-500">
+                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-[var(--primary)]" />
+                        در حال به‌روزرسانی...
+                    </div>
+                )}
 
-            <VillaView
-                villas={villas}
-                viewMode={viewMode}
-            />
+                {villas.length === 0 ? (
+                    <VillaEmptyState
+                        onReset={() => setFilters({})}
+                    />
+                ) : (
+                    <VillaView
+                        villas={villas}
+                        viewMode={viewMode}
+                    />
+                )}
+            </div>
         </>
     );
 }
