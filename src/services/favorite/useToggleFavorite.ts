@@ -14,6 +14,7 @@ export const useToggleFavorite = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
+        mutationKey: favoriteKeys.toggle(),
         mutationFn: toggleFavorite,
 
         onMutate: async (villaId): Promise<MutationContext> => {

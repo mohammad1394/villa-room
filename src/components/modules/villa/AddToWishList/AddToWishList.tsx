@@ -5,6 +5,8 @@ import { Heart } from "lucide-react";
 import { showCustomToast } from "@/components/modules/layout/toast/toast";
 import {useFavorites} from "@/services/favorite/useFavorite";
 import {useToggleFavorite} from "@/services/favorite/useToggleFavorite";
+import {useIsMutating} from "@tanstack/react-query";
+import {favoriteKeys} from "@/lib/query-keys";
 
 interface AddToWishListProps {
     villaId: string;
@@ -24,6 +26,10 @@ function AddToWishList({ villaId }: AddToWishListProps) {
     const isExist = favorites.some(
         (favorite) => favorite.villaId?._id === villaId
     );
+
+    const isFavoriteMutating = useIsMutating({
+        mutationKey: favoriteKeys.toggle(),
+    }) > 0;
 
     const handleToggleFavorite = () => {
         mutate(villaId, {
@@ -50,7 +56,7 @@ function AddToWishList({ villaId }: AddToWishListProps) {
         <button
             type="button"
             onClick={handleToggleFavorite}
-            disabled={isPending || isToggling}
+            disabled={isPending || isFavoriteMutating}
             aria-label={
                 isExist
                     ? "حذف از علاقه‌مندی‌ها"
