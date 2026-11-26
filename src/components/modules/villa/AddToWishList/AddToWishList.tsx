@@ -7,10 +7,37 @@ import {useFavorites} from "@/services/favorite/useFavorite";
 import {useToggleFavorite} from "@/services/favorite/useToggleFavorite";
 import {useIsMutating} from "@tanstack/react-query";
 import {favoriteKeys} from "@/lib/query-keys";
+import axios from "axios";
+import type { AxiosError } from "axios";
 
 interface AddToWishListProps {
     villaId: string;
 }
+
+const getFavoriteErrorMessage = (error: unknown): string => {
+    if (axios.isAxiosError(error)) {
+        const status = (error as AxiosError).response?.status;
+
+        switch (status) {
+            case 401:
+                return "برای استفاده از علاقه‌مندی‌ها ابتدا وارد حساب کاربری شوید.";
+
+            case 403:
+                return "شما اجازه انجام این عملیات را ندارید.";
+
+            case 404:
+                return "ویلا موردنظر پیدا نشد.";
+
+            case 500:
+                return "خطای داخلی سرور رخ داده است.";
+
+            default:
+                return "در دریافت اطلاعات از سرور مشکلی رخ داده است.";
+        }
+    }
+
+    return "ارتباط با سرور برقرار نشد.";
+};
 
 function AddToWishList({ villaId }: AddToWishListProps) {
     const {
@@ -18,10 +45,7 @@ function AddToWishList({ villaId }: AddToWishListProps) {
         isPending,
     } = useFavorites();
 
-    const {
-        mutate,
-        isPending: isToggling,
-    } = useToggleFavorite();
+    const {mutate} = useToggleFavorite();
 
     const isExist = favorites.some(
         (favorite) => favorite.villaId?._id === villaId
@@ -41,10 +65,10 @@ function AddToWishList({ villaId }: AddToWishListProps) {
                     "success"
                 );
             },
-            onError: () => {
+            onError: (error) => {
                 showCustomToast(
                     "خطا",
-                    "ارتباط با سرور برقرار نشد",
+                    getFavoriteErrorMessage(error),
                     "x",
                     "error"
                 );
