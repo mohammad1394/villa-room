@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { updateCurrentUser } from "@/services/authServices";
 import { CurrentUser } from "@/services/authServices";
+import {authKeys} from "@/lib/query-keys";
 
 export const useUpdateProfile = () => {
     const queryClient = useQueryClient();
@@ -11,7 +12,7 @@ export const useUpdateProfile = () => {
 
         onSuccess: (updatedUser) => {
             queryClient.setQueryData<CurrentUser | null>(
-                ["current-user"],
+                authKeys.currentUser(),
                 (oldUser) => {
                     if (!oldUser) return null;
 
