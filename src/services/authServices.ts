@@ -18,7 +18,7 @@ export type UpdateProfileResponse = {
 
 export const getCurrentUser = async (): Promise<CurrentUser | null> => {
     try {
-        const { data } = await axiosInstance.get<CurrentUser>("/api/auth/me");
+        const {data} = await axiosInstance.get<CurrentUser>("/api/auth/me");
 
         return data;
     } catch (error) {
@@ -30,8 +30,10 @@ export const getCurrentUser = async (): Promise<CurrentUser | null> => {
     }
 };
 
-export const updateCurrentUser = async (data: UpadatedProfileFormValues): Promise<Partial<UpdateProfileResponse>> => {
-    const {data: updatedUser} = await axiosInstance.patch<Partial<UpdateProfileResponse>>(
+export const updateCurrentUser = async (
+    data: UpadatedProfileFormValues
+): Promise<UpdateProfileResponse> => {
+    const {data: updatedUser} = await axiosInstance.patch<UpdateProfileResponse>(
         "/api/auth/me",
         data
     );

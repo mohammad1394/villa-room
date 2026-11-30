@@ -6,7 +6,7 @@ import Link from "next/link";
 import VillaView from "@/components/modules/villa/villaviews/VillaView";
 import VillaSkeleton from "@/components/modules/villa/VillaContent/VillaSkeleton";
 import VillaErrorState from "@/components/modules/villa/VillaContent/VillaErrorState";
-import {useFavorites} from "@/hooks/useFavorites";
+import {useFavorites} from "@/services/favorite/useFavorite";
 
 function WishlistContent() {
     const {

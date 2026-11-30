@@ -10,7 +10,7 @@ export const useUpdateProfile = () => {
     return useMutation({
         mutationFn: updateCurrentUser,
 
-        onSuccess: (updatedUser) => {
+        onSuccess: (response) => {
             queryClient.setQueryData<CurrentUser | null>(
                 authKeys.currentUser(),
                 (oldUser) => {
@@ -18,7 +18,7 @@ export const useUpdateProfile = () => {
 
                     return {
                         ...oldUser,
-                        ...updatedUser,
+                        ...response.user,
                     };
                 }
             );
