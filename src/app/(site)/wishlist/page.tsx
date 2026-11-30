@@ -10,12 +10,6 @@ import WishlistContent from "@/components/modules/villa/WishlistContent";
 import {getCurrentUser} from "@/utility/getCurrentUser";
 
 async function FavoriteVillasPage() {
-    const user = await getCurrentUser();
-
-    if (!user){
-        redirect(`/login`);
-    }
-
 
     return (
         <div>

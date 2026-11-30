@@ -1,6 +1,5 @@
-
 import axios from "axios";
-import type { InternalAxiosRequestConfig } from "axios";
+import type {InternalAxiosRequestConfig} from "axios";
 
 declare module "axios" {
     interface InternalAxiosRequestConfig {
@@ -53,7 +52,12 @@ api.interceptors.response.use(
 
             return api(originalRequest);
         } catch (refreshError) {
-            if (typeof window !== "undefined") {
+            const isCurrentUserRequest = originalRequest.url?.includes("/api/auth/me");
+
+            if (
+                typeof window !== "undefined" &&
+                !isCurrentUserRequest
+            ) {
                 window.location.href = "/login";
             }
 

@@ -9,6 +9,8 @@ import {useIsMutating} from "@tanstack/react-query";
 import {favoriteKeys} from "@/lib/query-keys";
 import axios from "axios";
 import type { AxiosError } from "axios";
+import {useCurrentUser} from "@/services/auth/useCurrentUser";
+import {useRouter} from "next/navigation";
 
 interface AddToWishListProps {
     villaId: string;
@@ -40,9 +42,17 @@ const getFavoriteErrorMessage = (error: unknown): string => {
 };
 
 function AddToWishList({ villaId }: AddToWishListProps) {
+
+    const router = useRouter();
+
+    const {
+        data: user,
+        isPending: isUserPending,
+    } = useCurrentUser();
+
     const {
         data: favorites = [],
-        isPending,
+        isLoading: isFavoritesLoading,
     } = useFavorites();
 
     const {mutate} = useToggleFavorite();
@@ -56,6 +66,13 @@ function AddToWishList({ villaId }: AddToWishListProps) {
     }) > 0;
 
     const handleToggleFavorite = () => {
+        if (isUserPending) return;
+
+        if (!user) {
+            router.push("/login");
+            return;
+        }
+
         mutate(villaId, {
             onSuccess: (data) => {
                 showCustomToast(
@@ -80,7 +97,11 @@ function AddToWishList({ villaId }: AddToWishListProps) {
         <button
             type="button"
             onClick={handleToggleFavorite}
-            disabled={isPending || isFavoriteMutating}
+            disabled={
+                isUserPending ||
+                isFavoritesLoading ||
+                isFavoriteMutating
+            }
             aria-label={
                 isExist
                     ? "حذف از علاقه‌مندی‌ها"
