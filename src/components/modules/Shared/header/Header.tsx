@@ -67,7 +67,7 @@ async function Header() {
 
 
                 {/* Actions */}
-               <NavbarActions user = {user}/>
+               <NavbarActions/>
 
             </div>
         </header>

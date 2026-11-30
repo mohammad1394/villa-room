@@ -1,4 +1,6 @@
-import axios, {isAxiosError} from "axios";
+import {isAxiosError} from "axios";
+import axiosInstance from "@/lib/axios";
+import {UpadatedProfileFormValues} from "@/validator/userValidator";
 
 export type CurrentUser = {
     _id: string;
@@ -8,9 +10,15 @@ export type CurrentUser = {
     role: "SuperAdmin" | "Admin" | "User";
 };
 
+
+export type UpdateProfileResponse = {
+    message: string;
+    user: CurrentUser;
+};
+
 export const getCurrentUser = async (): Promise<CurrentUser | null> => {
     try {
-        const { data } = await axios.get<CurrentUser>("/api/auth/me");
+        const { data } = await axiosInstance.get<CurrentUser>("/api/auth/me");
 
         return data;
     } catch (error) {
@@ -20,4 +28,13 @@ export const getCurrentUser = async (): Promise<CurrentUser | null> => {
 
         throw error;
     }
+};
+
+export const updateCurrentUser = async (data: UpadatedProfileFormValues): Promise<Partial<UpdateProfileResponse>> => {
+    const {data: updatedUser} = await axiosInstance.patch<Partial<UpdateProfileResponse>>(
+        "/api/auth/me",
+        data
+    );
+
+    return updatedUser;
 };

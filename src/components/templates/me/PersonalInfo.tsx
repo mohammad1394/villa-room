@@ -3,20 +3,20 @@
 import {useEffect, useState} from "react";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-
-import api from "@/lib/axios";
 import {showCustomToast} from "@/components/modules/layout/toast/toast";
 import {UpadatedProfileFormValues, updateProfileSchema} from "@/validator/userValidator";
 import {useCurrentUser} from "@/services/auth/useCurrentUser";
-import {useQueryClient} from "@tanstack/react-query";
+import {useUpdateProfile} from "@/hooks/auth/useUpdateProfile";
 
 function PersonalInfo() {
 
-    const queryClient = useQueryClient();
-
-
+    const {
+        mutate,
+        isPending: isUpdating,
+    } = useUpdateProfile();
 
     const {data: user, isError, isPending} = useCurrentUser();
+
 
     const [marketingNotifications, setMarketingNotifications] =
         useState(true);
@@ -55,37 +55,32 @@ function PersonalInfo() {
         setPhone(user.phone ?? "");
     }, [user?._id, reset]);
 
-    const updateInfo = async (data: UpadatedProfileFormValues) => {
-        try {
-             const {data : updatedUser} = await api.patch("/api/auth/me", data);
+    const updateInfo = (data: UpadatedProfileFormValues) => {
+        mutate(data, {
+            onSuccess: (updatedUser) => {
+                reset({
+                    fullName: updatedUser.user?.fullName ?? "",
+                    email: updatedUser.user?.email ?? "",
+                });
 
-            queryClient.setQueryData(["current-user"], (oldUser) => ({
-                ...oldUser,
-                ...updatedUser,
-            }));
+                console.log(updatedUser)
+                showCustomToast(
+                    "موفق",
+                    "اطلاعات شما با موفقیت بروزرسانی شد",
+                    "check",
+                    "success"
+                );
+            },
 
-            console.log("Updated User:", updatedUser);
-            showCustomToast(
-                "موفق",
-                "اطلاعات شما با موفقیت بروزرسانی شد",
-                "check",
-                "success"
-            );
-
-
-            reset({
-                fullName: updatedUser.fullName,
-                email: updatedUser.email,
-            });
-
-        } catch (error) {
-            showCustomToast(
-                "خطا",
-                "در بروزرسانی اطلاعات مشکلی رخ داد",
-                "x",
-                "error"
-            );
-        }
+            onError: () => {
+                showCustomToast(
+                    "خطا",
+                    "در بروزرسانی اطلاعات مشکلی رخ داد",
+                    "x",
+                    "error"
+                );
+            },
+        });
     };
 
     if (isPending) {
@@ -171,12 +166,10 @@ function PersonalInfo() {
 
                     <button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isUpdating}
                         className="mt-7 flex h-[50px] w-full items-center justify-center rounded-[10px] bg-[#17334d] px-8 text-sm font-medium text-white transition hover:bg-[#0c2438] disabled:cursor-not-allowed disabled:opacity-60 sm:w-[200px]"
                     >
-                        {isSubmitting
-                            ? "در حال ذخیره..."
-                            : "ذخیره تغییرات"}
+                        {isUpdating ? "در حال ذخیره..." : "ذخیره تغییرات"}
                     </button>
                 </form>
             </section>

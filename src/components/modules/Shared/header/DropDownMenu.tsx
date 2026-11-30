@@ -17,7 +17,7 @@ import { showCustomToast } from "@/components/modules/layout/toast/toast";
 type User = {
     _id: string;
     fullName: string;
-    role: "Admin" | "User" | "superAdmin";
+    role: "Admin" | "User" | "SuperAdmin";
 };
 
 interface NavbarActionsProps {
