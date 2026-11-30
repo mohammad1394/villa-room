@@ -1,4 +1,4 @@
-import axios from "@/lib/axios";
+import axios, {isAxiosError} from "axios";
 
 export type CurrentUser = {
     _id: string;
@@ -10,7 +10,7 @@ export const getCurrentUser = async (): Promise<CurrentUser | null> => {
 
         return data;
     } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
+        if (isAxiosError(error) && error.response?.status === 401) {
             return null;
         }
 

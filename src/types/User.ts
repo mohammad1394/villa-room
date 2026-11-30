@@ -4,7 +4,7 @@ export type UserType =  {
     email: string
     phone: string
     status: string
-    role: "User" | "Admin"
+    role: "User" | "Admin" | "SuperAdmin"
     avatar: any
     createdAt: string
     updatedAt: string

@@ -1,30 +1,29 @@
 "use client"
 
-import React, {useEffect, useState} from 'react';
+import React , { useState} from 'react';
 import Link from "next/link";
 import {ChevronDown, ChevronUp} from "lucide-react";
 import DropDownMenu from "@/components/modules/Shared/header/DropDownMenu";
+import {useCurrentUser} from "@/services/auth/useCurrentUser";
 
 
-type User = {
-    _id: string;
-    fullName: string;
-    role : "Admin" | "User"
-};
-
-interface NavbarActionsProps {
-    user: User | null;
-}
-
-function NavbarActions({user}: NavbarActionsProps) {
+function NavbarActions() {
 
     const [isOpen, setIsOpen] = useState(false);
+
+    const { data : user, isPending, isError } = useCurrentUser();
 
     return (
         <div className="relative flex gap-2">
             {
-                user ?
-                    (
+                isPending ? (
+                        <div className="h-[44px] w-[200px] animate-pulse rounded-[10px] bg-gray-200" />
+                )
+                    : isError ? (
+                        <p className="text-xs text-red-500 ">
+                            خطا در دریافت اطلاعات کاربر
+                        </p>
+                ) : user ? (
 
                         <>
                             <button

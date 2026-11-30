@@ -1,34 +1,43 @@
-import React, {useState} from 'react';
-import {Heart, LayoutDashboard, LogOut, ReceiptText, Train} from "lucide-react";
-import {useRouter} from "next/navigation";
-import {showCustomToast} from "@/components/modules/layout/toast/toast";
+
+"use client";
+
+import { useState } from "react";
+import {
+    Heart,
+    LayoutDashboard,
+    LogOut,
+    ReceiptText,
+    Train,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { favoriteKeys } from "@/lib/query-keys";
+import { showCustomToast } from "@/components/modules/layout/toast/toast";
 
 type User = {
     _id: string;
     fullName: string;
-    role : "Admin" | "User" | "superAdmin";
+    role: "Admin" | "User" | "superAdmin";
 };
 
 interface NavbarActionsProps {
     user: User | null;
-    isOpen: boolean
+    isOpen: boolean;
     setIsOpen: (isOpen: boolean) => void;
 }
 
-function DropDownMenu({isOpen, setIsOpen, user}: NavbarActionsProps) {
+function DropDownMenu({ isOpen, setIsOpen, user }: NavbarActionsProps) {
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+    const queryClient = useQueryClient();
+
     const handleNavigate = (path: string) => {
         setIsOpen(!isOpen);
-        router.push(path)
-    }
-
+        router.push(path);
+    };
 
     const handleLogout = async () => {
-
-
-        if (isLoading)
-            return;
+        if (isLoading) return;
 
         setIsLoading(true);
 
@@ -37,15 +46,26 @@ function DropDownMenu({isOpen, setIsOpen, user}: NavbarActionsProps) {
                 method: "DELETE",
             });
 
-            if (response.ok) {
-                showCustomToast(
-                    "موفق",
-                    "شما با موفقیت خارج شدید",
-                    "check",
-                    "success"
-                );
-                router.refresh();
+            if (!response.ok) {
+                throw new Error("Logout failed");
             }
+
+            queryClient.setQueryData(["current-user"], null);
+
+            queryClient.removeQueries({
+                queryKey: favoriteKeys.all,
+            });
+
+            showCustomToast(
+                "موفق",
+                "شما با موفقیت خارج شدید",
+                "check",
+                "success"
+            );
+
+            setIsOpen(false);
+            router.push("/");
+            router.refresh();
         } catch (error) {
             console.error(error);
 
@@ -59,13 +79,14 @@ function DropDownMenu({isOpen, setIsOpen, user}: NavbarActionsProps) {
             setIsLoading(false);
         }
     };
+
     return (
         <div
             className={`
-               absolute right-0 top-[calc(100%+8px)] z-50
-               w-[200px] overflow-hidden rounded-xl
-               border border-gray-100 bg-white text-gray-700 shadow-xl
-               transform transition-all duration-200 ease-out
+                absolute right-0 top-[calc(100%+8px)] z-50
+                w-[200px] overflow-hidden rounded-xl
+                border border-gray-100 bg-white text-gray-700 shadow-xl
+                transform transition-all duration-200 ease-out
                 ${
                 isOpen
                     ? "visible translate-y-0 scale-100 opacity-100"
@@ -77,57 +98,58 @@ function DropDownMenu({isOpen, setIsOpen, user}: NavbarActionsProps) {
                 <p className="text-[12px] text-gray-400">خوش آمدید</p>
                 <p className="truncate text-[13px] font-medium text-gray-800">
                     {user?.fullName || "کاربر"}
-
                 </p>
             </div>
-            {
-                user?.role !== "User" ? (
-                    <button
-                        onClick={() => handleNavigate("/admin-panel")}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
-                    >
-                        <LayoutDashboard size={18} className="text-gray-400"/>
-                        پنل مدیریت
-                    </button>
-                ) : (
-                    <button
-                        onClick={() => handleNavigate("/panel")}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
-                    >
-                        <LayoutDashboard size={18} className="text-gray-400"/>
-                        پنل کاربری
-                    </button>
-                )
-            }
 
+            {user?.role !== "User" ? (
+                <button
+                    onClick={() => handleNavigate("/admin-panel")}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
+                >
+                    <LayoutDashboard size={18} className="text-gray-400" />
+                    پنل مدیریت
+                </button>
+            ) : (
+                <button
+                    onClick={() => handleNavigate("/panel")}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
+                >
+                    <LayoutDashboard size={18} className="text-gray-400" />
+                    پنل کاربری
+                </button>
+            )}
 
             <button
                 onClick={() => handleNavigate("/panel/my-bookings")}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
             >
-                <Train size={18} className="text-gray-400"/>
+                <Train size={18} className="text-gray-400" />
                 رزروهای من
             </button>
+
             <button
                 onClick={() => handleNavigate("/panel/my-payment")}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
             >
-                <ReceiptText size={18} className="text-gray-400"/>
+                <ReceiptText size={18} className="text-gray-400" />
                 تراکنش های من
             </button>
+
             <button
                 onClick={() => handleNavigate("/panel/my-wishlist")}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
             >
-                <Heart size={18} className="text-gray-400"/>
+                <Heart size={18} className="text-gray-400" />
                 مورد علاقه
             </button>
+
             <button
                 onClick={handleLogout}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50"
+                disabled={isLoading}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
-                <LogOut size={18} className="text-gray-400"/>
-                خروج
+                <LogOut size={18} className="text-gray-400" />
+                {isLoading ? "در حال خروج..." : "خروج"}
             </button>
         </div>
     );
