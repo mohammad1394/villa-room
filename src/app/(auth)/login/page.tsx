@@ -25,7 +25,7 @@ import {
     type OtpLoginFormValues,
 } from "@/validator/loginValidator";
 import {useQueryClient} from "@tanstack/react-query";
-import {favoriteKeys} from "@/lib/query-keys";
+import {authKeys, favoriteKeys} from "@/lib/query-keys";
 
 function Page() {
     const router = useRouter();
@@ -105,7 +105,7 @@ function Page() {
                 return;
             }
             await queryClient.invalidateQueries({
-                queryKey: ["current-user"],
+                queryKey: authKeys.currentUser(),
             });
 
             queryClient.removeQueries({

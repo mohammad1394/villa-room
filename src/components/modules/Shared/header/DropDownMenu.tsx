@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { favoriteKeys } from "@/lib/query-keys";
+import {authKeys, favoriteKeys} from "@/lib/query-keys";
 import { showCustomToast } from "@/components/modules/layout/toast/toast";
 
 type User = {
@@ -50,7 +50,10 @@ function DropDownMenu({ isOpen, setIsOpen, user }: NavbarActionsProps) {
                 throw new Error("Logout failed");
             }
 
-            queryClient.setQueryData(["current-user"], null);
+            queryClient.setQueryData(
+                authKeys.currentUser(),
+                null
+            );
 
             queryClient.removeQueries({
                 queryKey: favoriteKeys.all,
