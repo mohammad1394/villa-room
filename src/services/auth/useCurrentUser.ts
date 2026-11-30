@@ -7,5 +7,6 @@ export const useCurrentUser = () => {
         queryFn: getCurrentUser,
         staleTime: 60 * 1000,
         retry: false,
+        refetchOnWindowFocus: true,
     });
 };

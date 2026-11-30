@@ -1,23 +1,31 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import {useEffect, useState} from "react";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
 
 import api from "@/lib/axios";
-import { showCustomToast } from "@/components/modules/layout/toast/toast";
+import {showCustomToast} from "@/components/modules/layout/toast/toast";
 import {UpadatedProfileFormValues, updateProfileSchema} from "@/validator/userValidator";
+import {useCurrentUser} from "@/services/auth/useCurrentUser";
+import {useQueryClient} from "@tanstack/react-query";
 
 function PersonalInfo() {
+
+    const queryClient = useQueryClient();
+
+
+
+    const {data: user, isError, isPending} = useCurrentUser();
+
     const [marketingNotifications, setMarketingNotifications] =
         useState(true);
 
     const [bookingNotifications, setBookingNotifications] =
         useState(true);
 
+
     const [phone, setPhone] = useState("");
-    const [isLoading, setIsLoading] = useState(true);
 
     const {
         register,
@@ -37,37 +45,26 @@ function PersonalInfo() {
     });
 
     useEffect(() => {
-        const getPersonalInfo = async () => {
-            try {
-                const response = await api.get("/api/auth/me");
+        if (!user) return;
 
-                const data = response.data;
+        reset({
+            fullName: user.fullName ?? "",
+            email: user.email ?? "",
+        });
 
-                reset({
-                    fullName: data.fullName ?? "",
-                    email: data.email ?? "",
-                });
-
-                setPhone(data.phone ?? "");
-            } catch (error) {
-                showCustomToast(
-                    "خطا",
-                    "دریافت اطلاعات کاربر با مشکل مواجه شد",
-                    "x",
-                    "error"
-                );
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        getPersonalInfo();
-    }, [reset]);
+        setPhone(user.phone ?? "");
+    }, [user?._id, reset]);
 
     const updateInfo = async (data: UpadatedProfileFormValues) => {
         try {
-            await api.patch("/api/auth/me", data);
+             const {data : updatedUser} = await api.patch("/api/auth/me", data);
 
+            queryClient.setQueryData(["current-user"], (oldUser) => ({
+                ...oldUser,
+                ...updatedUser,
+            }));
+
+            console.log("Updated User:", updatedUser);
             showCustomToast(
                 "موفق",
                 "اطلاعات شما با موفقیت بروزرسانی شد",
@@ -75,7 +72,12 @@ function PersonalInfo() {
                 "success"
             );
 
-            reset(data);
+
+            reset({
+                fullName: updatedUser.fullName,
+                email: updatedUser.email,
+            });
+
         } catch (error) {
             showCustomToast(
                 "خطا",
@@ -86,11 +88,21 @@ function PersonalInfo() {
         }
     };
 
-    if (isLoading) {
+    if (isPending) {
         return (
             <div className="flex min-h-[250px] items-center justify-center">
                 <p className="text-sm text-gray-500">
                     در حال دریافت اطلاعات...
+                </p>
+            </div>
+        );
+    }
+
+    if (isError || !user) {
+        return (
+            <div className="flex min-h-[250px] items-center justify-center">
+                <p className="text-sm text-red-500">
+                    دریافت اطلاعات کاربر با مشکل مواجه شد
                 </p>
             </div>
         );
