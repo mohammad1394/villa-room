@@ -24,9 +24,12 @@ import {
     type LoginFormValues,
     type OtpLoginFormValues,
 } from "@/validator/loginValidator";
+import {useQueryClient} from "@tanstack/react-query";
+import {favoriteKeys} from "@/lib/query-keys";
 
 function Page() {
     const router = useRouter();
+    const queryClient = useQueryClient();
 
     const [showPassword, setShowPassword] = useState(false);
     const [isOtpLogin, setIsOtpLogin] = useState(false);
@@ -101,6 +104,13 @@ function Page() {
 
                 return;
             }
+            await queryClient.invalidateQueries({
+                queryKey: ["current-user"],
+            });
+
+            queryClient.removeQueries({
+                queryKey: favoriteKeys.all,
+            });
 
             showCustomToast(
                 "موفق",
