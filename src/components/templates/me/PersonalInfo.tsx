@@ -63,7 +63,6 @@ function PersonalInfo() {
                     email: updatedUser.user?.email ?? "",
                 });
 
-                console.log(updatedUser)
                 showCustomToast(
                     "موفق",
                     "اطلاعات شما با موفقیت بروزرسانی شد",

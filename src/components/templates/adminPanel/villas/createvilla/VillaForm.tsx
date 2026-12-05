@@ -54,6 +54,7 @@ import {
     CreateVillaFormOutput,
     createVillaSchema,
 } from "@/validator/villaValidator";
+import {useCreateVilla} from "@/hooks/villa/useCreateVilla";
 
 
 const villaTypes = [
@@ -99,6 +100,10 @@ const allowedTypes = [
 export default function VillaForm() {
     const router = useRouter();
 
+    const {mutateAsync  , isPending } = useCreateVilla()
+
+
+
     const {
         register,
         handleSubmit,
@@ -107,7 +112,6 @@ export default function VillaForm() {
         setFocus,
         formState: {
             errors,
-            isSubmitting,
             isSubmitted,
         },
     } = useForm<
@@ -178,17 +182,21 @@ export default function VillaForm() {
                     );
                 }
 
-                setProvinces(data.provinces || []);
-            } catch (error) {
-                console.error(error);
+                setProvinces(data.provinces);
 
-                showCustomToast(
-                    "خطا",
-                    "دریافت لیست استان‌ها با خطا مواجه شد",
-                    "x",
-                    "error"
-                );
-            } finally {
+            } catch (error) {
+            console.error(error);
+
+            showCustomToast(
+                "خطا",
+                error instanceof Error
+                    ? error.message
+                    : "خطایی در ثبت ویلا پیش آمده است",
+                "x",
+                "error"
+            );
+        }
+        finally {
                 setLoadingProvinces(false);
             }
         };
@@ -417,21 +425,7 @@ export default function VillaForm() {
                 fd.append("images", image);
             });
 
-            const response = await fetch(
-                "/api/admin/villas",
-                {
-                    method: "POST",
-                    body: fd,
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.message || "ثبت ویلا با خطا مواجه شد"
-                );
-            }
+            await mutateAsync(fd);
 
             showCustomToast(
                 "موفق",
@@ -441,15 +435,10 @@ export default function VillaForm() {
             );
 
             router.push("/admin/villas");
-            router.refresh();
-        } catch (error) {
-            console.error(error);
-
+        }catch (error) {
             showCustomToast(
                 "خطا",
-                error instanceof Error
-                    ? error.message
-                    : "ثبت ویلا با خطا مواجه شد",
+                "خطایی در ثبت ویلا پیش اومده است !!!",
                 "x",
                 "error"
             );
@@ -1153,10 +1142,10 @@ export default function VillaForm() {
                         <div className="mt-6 flex items-center gap-3">
                             <button
                                 type="submit"
-                                disabled={isSubmitting}
+                                disabled={isPending}
                                 className="flex h-12 min-w-[190px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {isSubmitting ? (
+                                {isPending ? (
                                     <>
                                         <Loader2
                                             size={18}
@@ -1175,7 +1164,7 @@ export default function VillaForm() {
                             <button
                                 type="button"
                                 onClick={() => router.push("/admin/villas")}
-                                disabled={isSubmitting}
+                                disabled={isPending}
                                 className="flex h-12 min-w-[130px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-5 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
                             >
                                 <Eye size={17} />
@@ -1207,7 +1196,7 @@ export default function VillaForm() {
 
                         <button
                             type="button"
-                            disabled={isSubmitting}
+                            disabled={isPending}
                             onClick={() => router.push("/admin/villas")}
                             className="h-11 cursor-pointer rounded-xl border border-[var(--border)] bg-white px-6 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
                         >
@@ -1216,10 +1205,10 @@ export default function VillaForm() {
 
                         <button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={isPending}
                             className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-8 text-sm font-bold text-white transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                         >
-                            {isSubmitting ? (
+                            {isPending ? (
                                 <>
                                     <Loader2
                                         size={17}
